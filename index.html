@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quill">
+<meta name="theme-color" content="#1e1b18">
+<title>Quill — Minimal Writing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg: #1e1b18;
+  --bg-elevated: #25211d;
+  --surface: #2a2622;
+  --surface-hover: #322d28;
+  --fg: #e8e2d4;
+  --fg-muted: #8a8175;
+  --fg-subtle: #5c554d;
+  --accent: #d4926a;
+  --accent-soft: rgba(212, 146, 106, 0.12);
+  --accent-hover: #e0a078;
+  --sage: #a3b18a;
+  --border: #3a342e;
+  --border-subtle: #2f2a25;
+  --danger: #c87268;
+  --shadow: 0 10px 40px rgba(0,0,0,0.3);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 280px;
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: transform var(--transition);
+  z-index: 20;
+}
+
+.sidebar-header {
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bg);
+  font-size: 14px;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.new-btn {
+  width: 100%;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.new-btn:hover { background: var(--accent-hover); }
+.new-btn:active { transform: scale(0.98); }
+
+.search-wrap {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+.search {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--fg);
+  padding: 8px 12px 8px 32px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border var(--transition);
+}
+
+.search:focus { border-color: var(--accent); }
+.search::placeholder { color: var(--fg-subtle); }
+
+.search-icon {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--fg-muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.doc-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.doc-list::-webkit-scrollbar { width: 6px; }
+.doc-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.doc-list::-webkit-scrollbar-track { background: transparent; }
+
+.doc-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition);
+  margin-bottom: 2px;
+  position: relative;
+}
+
+.doc-item:hover { background: var(--surface); }
+.doc-item.active { background: var(--accent-soft); }
+.doc-item.active .doc-title { color: var(--accent); }
+
+.doc-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+  padding-right: 56px;
+}
+
+.doc-meta {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.doc-meta .dot {
+  width: 2px;
+  height: 2px;
+  background: var(--fg-subtle);
+  border-radius: 50%;
+}
+
+.doc-actions {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.doc-item:hover .doc-actions { opacity: 1; }
+
+.doc-action {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: all var(--transition);
+}
+
+.doc-action:hover { background: var(--surface-hover); color: var(--fg); }
+.doc-action.delete:hover { color: var(--danger); }
+
+.sidebar-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.sidebar-footer .stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===== Main ===== */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  background: var(--bg);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+
+.icon-btn:hover { background: var(--surface); color: var(--fg); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn.mobile-only { display: none; }
+
+.title-input {
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.title-input::placeholder { color: var(--fg-subtle); }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.save-status {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.save-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--sage);
+  border-radius: 50%;
+  transition: background var(--transition);
+}
+
+.save-dot.saving {
+  background: var(--accent);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ===== Editor ===== */
+.editor-wrap {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+
+.editor-wrap::-webkit-scrollbar { width: 8px; }
+.editor-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.editor-wrap::-webkit-scrollbar-track { background: transparent; }
+
+.editor {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 60px 40px 140px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-textarea {
+  flex: 1;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: var(--fg);
+  font-family: 'Lora', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  caret-color: var(--accent);
+  min-height: 60vh;
+}
+
+.editor-textarea::placeholder {
+  color: var(--fg-subtle);
+  font-style: italic;
+}
+
+/* ===== Statusbar ===== */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  color: var(--fg-muted);
+  flex-shrink: 0;
+}
+
+.statusbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.word-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-count .label {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+
+.word-count .number {
+  color: var(--fg);
+}
+
+.char-count {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.reading-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.format-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sage);
+}
+
+.format-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--sage);
+  border-radius: 50%;
+}
+
+/* ===== Focus Mode ===== */
+.app.focus-mode .sidebar {
+  transform: translateX(-100%);
+  margin-left: -280px;
+}
+
+.app.focus-mode .topbar,
+.app.focus-mode .statusbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app.focus-mode .editor {
+  padding-top: 100px;
+}
+
+.topbar, .statusbar, .sidebar {
+  transition: opacity var(--transition), transform var(--transition), margin var(--transition);
+}
+
+/* ===== Overlay ===== */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 19;
+  opacity: 0;
+  transition: opacity var(--transition);
+  backdrop-filter: blur(2px);
+}
+
+.overlay.active {
+  opacity: 1;
+}
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface);
+  color: var(--fg);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all var(--transition);
+  z-index: 100;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast i { color: var(--sage); }
+
+/* ===== Modal ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+  transform: scale(0.96);
+  transition: transform var(--transition);
+  box-shadow: var(--shadow);
+}
+
+.modal-backdrop.show .modal {
+  transform: scale(1);
+}
+
+.modal h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.modal p {
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.modal-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 18px;
+  transition: border var(--transition);
+}
+
+.modal-input:focus { border-color: var(--accent); }
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+.btn-ghost:hover { background: var(--surface); color: var(--fg); }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.btn-danger:hover { background: #d68076; }
+
+/* ===== Mobile ===== */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow);
+  }
+  
+  .sidebar.open { transform: translateX(0); }
+  .overlay { display: block; }
+  .icon-btn.mobile-only { display: flex; }
+  
+  .editor { padding: 30px 22px 120px; }
+  .editor-textarea { font-size: 17px; }
+  
+  .topbar { padding: 12px 16px; }
+  .statusbar { padding: 8px 16px; }
+  .save-status { display: none; }
+  
+  .doc-actions { opacity: 1; }
+  .doc-title { padding-right: 60px; }
+}
+
+@media (max-width: 480px) {
+  .statusbar-right .reading-time,
+  .statusbar-right .format-badge { display: none; }
+  
+  .editor { padding: 24px 18px 100px; }
+  .editor-textarea { font-size: 16px; }
+  
+  .char-count { display: none; }
+}
+
+/* ===== Safe areas ===== */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .statusbar {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .topbar {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .sidebar-header {
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+/* Focus visible */
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="overlay" id="overlay"></div>
+  
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon"><i class="fas fa-feather"></i></div>
+        <div class="brand-name">Quill</div>
+      </div>
+      <button class="new-btn" id="newBtn">
+        <i class="fas fa-plus"></i>
+        New Document
+      </button>
+    </div>
+    <div class="search-wrap">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" class="search" id="search" placeholder="Search documents...">
+    </div>
+    <div class="doc-list" id="docList"></div>
+    <div class="sidebar-footer">
+      <div class="stat">
+        <i class="fas fa-file-lines"></i>
+        <span id="totalDocs">0 documents</span>
+      </div>
+    </div>
+  </aside>
+  
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-only" id="menuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <input type="text" class="title-input" id="titleInput" placeholder="Untitled">
+      </div>
+      <div class="topbar-right">
+        <div class="save-status" id="saveStatus">
+          <span class="save-dot"></span>
+          <span id="saveText">Saved</span>
+        </div>
+        <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode (⌘/)">
+          <i class="fas fa-eye"></i>
+        </button>
+        <button class="icon-btn" id="exportBtn" aria-label="Export as Markdown" title="Export as .md (⌘S)">
+          <i class="fas fa-download"></i>
+        </button>
+        <button class="icon-btn" id="deleteBtn" aria-label="Delete document" title="Delete">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+    
+    <div class="editor-wrap" id="editorWrap">
+      <div class="editor">
+        <textarea class="editor-textarea" id="editor" placeholder="Start writing..." spellcheck="true" autocomplete="off" autocorrect="on" autocapitalize="sentences"></textarea>
+      </div>
+    </div>
+    
+    <div class="statusbar">
+      <div class="statusbar-left">
+        <div class="word-count">
+          <span class="label">Words</span>
+          <span class="number" id="wordCount">0</span>
+        </div>
+        <div class="char-count"><span id="charCount">0</span> characters</div>
+      </div>
+      <div class="statusbar-right">
+        <div class="reading-time">
+          <i class="fas fa-clock" style="font-size:10px;"></i>
+          <span id="readingTime">0 min read</span>
+        </div>
+        <div class="format-badge">Markdown</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast">
+  <i class="fas fa-check"></i>
+  <span id="toastMsg">Saved</span>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Delete document?</h3>
+    <p id="modalText">This action cannot be undone.</p>
+    <input type="text" class="modal-input" id="modalInput" style="display:none;">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ State ============
+const STORAGE_KEY = 'quill_documents_v1';
+const ACTIVE_KEY = 'quill_active_doc_v1';
+
+const state = {
+  docs: [],
+  activeId: null,
+  saveTimer: null,
+};
+
+// ============ Storage ============
+function loadDocs() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) state.docs = JSON.parse(data);
+  } catch (e) { state.docs = []; }
+  
+  try {
+    state.activeId = localStorage.getItem(ACTIVE_KEY);
+  } catch (e) {}
+  
+  if (state.docs.length === 0) {
+    const welcome = createDoc('Welcome to Quill', `# Welcome to Quill
+
+A minimal, distraction-free writing app.
+
+## Getting Started
+
+- Click **New Document** in the sidebar to begin
+- Your work saves automatically as you type
+- Use **Export** to download any document as a .md file
+- Toggle **Focus Mode** to hide the interface and just write
+
+## Markdown Support
+
+Write naturally with Markdown syntax:
+
+### Headings
+\`# H1\`, \`## H2\`, \`### H3\`
+
+### Formatting
+**bold**, *italic*, ~~strikethrough~~, \`code\`
+
+### Lists
+- Unordered items
+- Another item
+
+1. Ordered items
+2. Second item
+
+### Quotes & Links
+> A blockquote for emphasis.
+
+[Visit example](https://example.com)
+
+Happy writing.`);
+    state.docs.push(welcome);
+    state.activeId = welcome.id;
+    saveDocs();
+  }
+  
+  if (!state.activeId || !state.docs.find(d => d.id === state.activeId)) {
+    state.activeId = state.docs[0]?.id || null;
+  }
+}
+
+function saveDocs() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.docs));
+    if (state.activeId) localStorage.setItem(ACTIVE_KEY, state.activeId);
+  } catch (e) {
+    console.error('Save failed:', e);
+  }
+}
+
+function createDoc(title = 'Untitled', content = '') {
+  const now = Date.now();
+  return {
+    id: 'doc_' + now + '_' + Math.random().toString(36).slice(2, 8),
+    title: title,
+    content: content,
+    created: now,
+    modified: now,
+  };
+}
+
+function getActiveDoc() {
+  return state.docs.find(d => d.id === state.activeId);
+}
+
+// ============ Render ============
+function renderDocList(filter = '') {
+  const list = document.getElementById('docList');
+  const filtered = state.docs
+    .filter(d => {
+      if (!filter) return true;
+      const q = filter.toLowerCase();
+      return d.title.toLowerCase().includes(q) || d.content.toLowerCase().includes(q);
+    })
+    .sort((a, b) => b.modified - a.modified);
+  
+  document.getElementById('totalDocs').textContent = 
+    `${state.docs.length} document${state.docs.length !== 1 ? 's' : ''}`;
+  
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="padding:24px 16px;text-align:center;color:var(--fg-subtle);font-size:13px;">
+      ${filter ? 'No matching documents' : 'No documents yet'}
+    </div>`;
+    return;
+  }
+  
+  list.innerHTML = filtered.map(doc => {
+    const isActive = doc.id === state.activeId;
+    const dateStr = formatDate(doc.modified);
+    return `
+      <div class="doc-item ${isActive ? 'active' : ''}" data-id="${doc.id}">
+        <div class="doc-title">${escapeHtml(doc.title || 'Untitled')}</div>
+        <div class="doc-meta">
+          <span>${dateStr}</span>
+          <span class="dot"></span>
+          <span>${countWords(doc.content)} words</span>
+        </div>
+        <div class="doc-actions">
+          <button class="doc-action rename" data-action="rename" data-id="${doc.id}" title="Rename" aria-label="Rename">
+            <i class="fas fa-pen"></i>
+          </button>
+          <button class="doc-action delete" data-action="delete" data-id="${doc.id}" title="Delete" aria-label="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderActiveDoc() {
+  const doc = getActiveDoc();
+  if (!doc) return;
+  
+  document.getElementById('titleInput').value = doc.title;
+  document.getElementById('editor').value = doc.content;
+  updateStats();
+}
+
+// ============ Stats ============
+function countWords(text) {
+  if (!text || !text.trim()) return 0;
+  return text.trim().split(/\s+/).length;
+}
+
+function updateStats() {
+  const text = document.getElementById('editor').value;
+  const words = countWords(text);
+  const chars = text.length;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+  
+  document.getElementById('wordCount').textContent = words.toLocaleString();
+  document.getElementById('charCount').textContent = chars.toLocaleString();
+  document.getElementById('readingTime').textContent = 
+    words === 0 ? '0 min read' : `${minutes} min read`;
+}
+
+// ============ Utility ============
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatDate(ts) {
+  const now = Date.now();
+  const diff = now - ts;
+  const day = 86400000;
+  const d = new Date(ts);
+  const today = new Date();
+  
+  if (d.toDateString() === today.toDateString()) {
+    return d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  }
+  if (diff < 7 * day) {
+    return d.toLocaleDateString([], {weekday: 'short'});
+  }
+  return d.toLocaleDateString([], {month: 'short', day: 'numeric'});
+}
+
+function showToast(msg, icon = 'check') {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  const iconEl = toast.querySelector('i');
+  iconEl.className = `fas fa-${icon}`;
+  toastMsg.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// ============ Save ============
+function setSaveStatus(status) {
+  const dot = document.querySelector('.save-dot');
+  const text = document.getElementById('saveText');
+  
+  if (status === 'saving') {
+    dot.classList.add('saving');
+    text.textContent = 'Saving...';
+  } else {
+    dot.classList.remove('saving');
+    text.textContent = 'Saved';
+  }
+}
+
+function saveActiveDoc() {
+  const doc = getActiveDoc();
+  if (!doc) return;
+  
+  doc.title = document.getElementById('titleInput').value || 'Untitled';
+  doc.content = document.getElementById('editor').value;
+  doc.modified = Date.now();
+  
+  saveDocs();
+  setSaveStatus('saved');
+  renderDocList(document.getElementById('search').value);
+}
+
+function debouncedSave() {
+  setSaveStatus('saving');
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(saveActiveDoc, 500);
+}
+
+// ============ Actions ============
+function newDocument() {
+  const doc = createDoc('Untitled', '');
+  state.docs.push(doc);
+  state.activeId = doc.id;
+  saveDocs();
+  renderDocList();
+  renderActiveDoc();
+  setTimeout(() => {
+    document.getElementById('titleInput').focus();
+    document.getElementById('titleInput').select();
+  }, 50);
+  closeSidebarMobile();
+}
+
+function selectDoc(id) {
+  if (state.activeId === id) {
+    closeSidebarMobile();
+    return;
+  }
+  state.activeId = id;
+  saveDocs();
+  renderDocList();
+  renderActiveDoc();
+  closeSidebarMobile();
+}
+
+function deleteDoc(id) {
+  const doc = state.docs.find(d => d.id === id);
+  if (!doc) return;
+  
+  showModal({
+    title: 'Delete document?',
+    text: `"${doc.title || 'Untitled'}" will be permanently deleted. This cannot be undone.`,
+    confirmText: 'Delete',
+    confirmClass: 'btn-danger',
+    onConfirm: () => {
+      const idx = state.docs.findIndex(d => d.id === id);
+      state.docs.splice(idx, 1);
+      if (state.activeId === id) {
+        state.activeId = state.docs[0]?.id || null;
+      }
+      saveDocs();
+      renderDocList();
+      if (state.activeId) {
+        renderActiveDoc();
+      } else {
+        newDocument();
+      }
+      showToast('Document deleted', 'trash');
+    }
+  });
+}
+
+function renameDoc(id) {
+  const doc = state.docs.find(d => d.id === id);
+  if (!doc) return;
+  
+  showModal({
+    title: 'Rename document',
+    text: '',
+    showInput: true,
+    inputValue: doc.title,
+    confirmText: 'Save',
+    onConfirm: (newTitle) => {
+      if (newTitle && newTitle.trim()) {
+        doc.title = newTitle.trim();
+        doc.modified = Date.now();
+        saveDocs();
+        renderDocList();
+        if (doc.id === state.activeId) {
+          document.getElementById('titleInput').value = doc.title;
+        }
+        showToast('Document renamed', 'pen');
+      }
+    }
+  });
+}
+
+function exportDoc() {
+  const doc = getActiveDoc();
+  if (!doc) return;
+  
+  const filename = (doc.title || 'untitled')
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .toLowerCase() + '.md';
+  
+  const content = `# ${doc.title}\n\n${doc.content}`;
+  const blob = new Blob([content], {type: 'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+  showToast(`Exported ${filename}`, 'download');
+}
+
+// ============ Modal ============
+let modalCallback = null;
+
+function showModal({title, text, confirmText = 'Confirm', confirmClass = 'btn-primary', showInput = false, inputValue = '', onConfirm}) {
+  document.getElementById('modalTitle').textContent = title;
+  const textEl = document.getElementById('modalText');
+  textEl.textContent = text;
+  textEl.style.display = text ? 'block' : 'none';
+  
+  const confirmBtn = document.getElementById('modalConfirm');
+  confirmBtn.textContent = confirmText;
+  confirmBtn.className = 'btn ' + confirmClass;
+  
+  const input = document.getElementById('modalInput');
+  input.style.display = showInput ? 'block' : 'none';
+  input.value = inputValue;
+  
+  modalCallback = onConfirm;
+  document.getElementById('modal').classList.add('show');
+  
+  if (showInput) {
+    setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 100);
+  }
+}
+
+function hideModal() {
+  document.getElementById('modal').classList.remove('show');
+  modalCallback = null;
+}
+
+// ============ Mobile sidebar ============
+function openSidebarMobile() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('active');
+}
+
+function closeSidebarMobile() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+}
+
+// ============ Focus mode ============
+function toggleFocusMode() {
+  const app = document.getElementById('app');
+  app.classList.toggle('focus-mode');
+  const isFocus = app.classList.contains('focus-mode');
+  const icon = document.getElementById('focusBtn').querySelector('i');
+  icon.className = isFocus ? 'fas fa-eye-slash' : 'fas fa-eye';
+  showToast(isFocus ? 'Focus mode on — press Esc to exit' : 'Focus mode off', isFocus ? 'eye' : 'eye-slash');
+}
+
+// ============ Events ============
+function initEvents() {
+  document.getElementById('newBtn').addEventListener('click', newDocument);
+  
+  document.getElementById('search').addEventListener('input', (e) => {
+    renderDocList(e.target.value);
+  });
+  
+  document.getElementById('docList').addEventListener('click', (e) => {
+    const action = e.target.closest('[data-action]');
+    if (action) {
+      e.stopPropagation();
+      const id = action.dataset.id;
+      const type = action.dataset.action;
+      if (type === 'delete') deleteDoc(id);
+      else if (type === 'rename') renameDoc(id);
+      return;
+    }
+    
+    const item = e.target.closest('.doc-item');
+    if (item) selectDoc(item.dataset.id);
+  });
+  
+  document.getElementById('titleInput').addEventListener('input', debouncedSave);
+  
+  const editor = document.getElementById('editor');
+  editor.addEventListener('input', () => {
+    updateStats();
+    debouncedSave();
+  });
+  
+  // Tab support in editor
+  editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+      editor.selectionStart = editor.selectionEnd = start + 2;
+      updateStats();
+      debouncedSave();
+    }
+  });
+  
+  document.getElementById('exportBtn').addEventListener('click', exportDoc);
+  
+  document.getElementById('deleteBtn').addEventListener('click', () => {
+    if (state.activeId) deleteDoc(state.activeId);
+  });
+  
+  document.getElementById('focusBtn').addEventListener('click', toggleFocusMode);
+  document.getElementById('menuBtn').addEventListener('click', openSidebarMobile);
+  document.getElementById('overlay').addEventListener('click', closeSidebarMobile);
+  
+  // Modal
+  document.getElementById('modalCancel').addEventListener('click', hideModal);
+  document.getElementById('modalConfirm').addEventListener('click', () => {
+    if (modalCallback) {
+      const input = document.getElementById('modalInput');
+      const value = input.style.display === 'block' ? input.value : null;
+      modalCallback(value);
+    }
+    hideModal();
+  });
+  document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target.id === 'modal') hideModal();
+  });
+  document.getElementById('modalInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('modalConfirm').click();
+    }
+  });
+  
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    const cmd = e.metaKey || e.ctrlKey;
+    
+    if (cmd && e.key === 'n') {
+      e.preventDefault();
+      newDocument();
+    }
+    if (cmd && e.key === 's') {
+      e.preventDefault();
+      exportDoc();
+    }
+    if (cmd && e.key === '/') {
+      e.preventDefault();
+      toggleFocusMode();
+    }
+    if (cmd && e.key === 'f') {
+      e.preventDefault();
+      document.getElementById('search').focus();
+    }
+    
+    if (e.key === 'Escape') {
+      if (document.getElementById('modal').classList.contains('show')) {
+        hideModal();
+      } else if (document.getElementById('app').classList.contains('focus-mode')) {
+        toggleFocusMode();
+      } else if (document.getElementById('sidebar').classList.contains('open')) {
+        closeSidebarMobile();
+      }
+    }
+  });
+  
+  // Auto-save on blur
+  window.addEventListener('blur', () => {
+    if (state.saveTimer) {
+      clearTimeout(state.saveTimer);
+      saveActiveDoc();
+    }
+  });
+  
+  // Page hide save
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.saveTimer) {
+      clearTimeout(state.saveTimer);
+      saveActiveDoc();
+    }
+  });
+}
+
+// ============ Init ============
+function init() {
+  loadDocs();
+  renderDocList();
+  renderActiveDoc();
+  initEvents();
+}
+
+init();
+</script>
+</body>
+</html>
